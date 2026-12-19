@@ -74,25 +74,20 @@ ${buildCompactSyllabusContext(subjects)}`;
 }
 
 export function isGeminiConfigured(): boolean {
+  // In production on Vercel, requests proxy securely through /api/tutor (server-side GEMINI_API_KEY)
+  if (!import.meta.env.DEV) return true;
   const key = import.meta.env.VITE_GEMINI_API_KEY;
   return typeof key === 'string' && key.trim().length > 10 && !key.includes('your_gemini_api_key_here');
-}
-
-interface GeminiCandidatePart {
-  text?: string;
 }
 
 interface GeminiResponse {
   candidates?: Array<{
     content?: {
-      parts?: GeminiCandidatePart[];
+      parts?: Array<{ text?: string }>;
     };
-    finishReason?: string;
   }>;
   error?: {
-    code?: number;
     message?: string;
-    status?: string;
   };
 }
 
@@ -103,43 +98,74 @@ export async function callBuddyGeminiTutor(params: {
   subjects: SyllabusSubject[];
   activeSubject?: SyllabusSubject;
 }): Promise<{ text: string; ok: boolean; errorMessage?: string }> {
-  const apiKey = import.meta.env.VITE_GEMINI_API_KEY?.trim();
+  const prompt = params.prompt.trim();
+  const systemInstruction = buildBuddySystemInstruction(
+    params.subjects,
+    params.depth,
+    params.activeSubject
+  );
 
+  const recentHistory = params.history
+    .filter((m) => m.id !== 'msg-welcome' && !m.isStreaming && m.content.trim().length > 0)
+    .slice(-12)
+    .map((m) => ({
+      role: (m.role === 'user' ? 'user' : 'model') as 'user' | 'model',
+      text: m.content,
+    }));
+
+  // 1. Primary secure path: server-side Vercel Function (/api/tutor)
+  if (!import.meta.env.DEV) {
+    try {
+      const serverRes = await fetch('/api/tutor', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          prompt,
+          systemInstruction,
+          history: recentHistory,
+          depth: params.depth,
+        }),
+      });
+      const payload = (await serverRes.json()) as { text?: string; error?: string };
+      if (!serverRes.ok || !payload.text) {
+        return {
+          ok: false,
+          text: '',
+          errorMessage: `Buddy could not complete the request (${payload.error ?? `HTTP ${serverRes.status}`}).`,
+        };
+      }
+      return { ok: true, text: payload.text };
+    } catch (err) {
+      const reason = err instanceof Error ? err.message : 'Network error';
+      return {
+        ok: false,
+        text: '',
+        errorMessage: `Connection error while asking Buddy (${reason}). Please retry.`,
+      };
+    }
+  }
+
+  // 2. Local development path (vite dev): reads .env.local VITE_GEMINI_API_KEY
+  const apiKey = import.meta.env.VITE_GEMINI_API_KEY?.trim();
   if (!apiKey || apiKey.includes('your_gemini_api_key_here')) {
     return {
       ok: false,
       text: '',
       errorMessage:
-        'Missing API key configuration: add `VITE_GEMINI_API_KEY` to `.env.local` and restart `npm run dev`.',
+        'Missing local API key: add `VITE_GEMINI_API_KEY` to `.env.local` and restart `npm run dev`.',
     };
   }
 
-  // Keep last 12 non-empty messages for coherent multi-turn follow-up context
-  const recentHistory = params.history
-    .filter((m) => m.id !== 'msg-welcome' && !m.isStreaming && m.content.trim().length > 0)
-    .slice(-12);
-
   const contents = [
     ...recentHistory.map((m) => ({
-      role: m.role === 'user' ? 'user' : 'model',
-      parts: [{ text: m.content }],
+      role: m.role,
+      parts: [{ text: m.text }],
     })),
     {
       role: 'user',
-      parts: [{ text: params.prompt.trim() }],
+      parts: [{ text: prompt }],
     },
   ];
-
-  const body = {
-    systemInstruction: {
-      parts: [{ text: buildBuddySystemInstruction(params.subjects, params.depth, params.activeSubject) }],
-    },
-    contents,
-    generationConfig: {
-      temperature: params.depth === 'analogy' ? 0.7 : 0.4,
-      maxOutputTokens: 1200,
-    },
-  };
 
   try {
     const res = await fetch(GEMINI_ENDPOINT, {
@@ -148,22 +174,26 @@ export async function callBuddyGeminiTutor(params: {
         'Content-Type': 'application/json',
         'x-goog-api-key': apiKey,
       },
-      body: JSON.stringify(body),
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: systemInstruction }] },
+        contents,
+        generationConfig: {
+          temperature: params.depth === 'analogy' ? 0.7 : 0.4,
+          maxOutputTokens: 1200,
+        },
+      }),
     });
 
     const data = (await res.json()) as GeminiResponse;
-
     if (!res.ok) {
-      const serverMsg = data?.error?.message ?? `HTTP ${res.status}`;
       return {
         ok: false,
         text: '',
-        errorMessage: `Buddy could not reach the study service (${serverMsg}). Verify your \`VITE_GEMINI_API_KEY\` is valid and has quota enabled.`,
+        errorMessage: `Buddy could not reach the study service (${data?.error?.message ?? `HTTP ${res.status}`}).`,
       };
     }
 
-    const parts = data?.candidates?.[0]?.content?.parts ?? [];
-    const replyText = parts
+    const replyText = (data?.candidates?.[0]?.content?.parts ?? [])
       .map((p) => p.text ?? '')
       .join('')
       .trim();
