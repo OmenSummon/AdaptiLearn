@@ -16,6 +16,7 @@ import { useApp } from '../context/AppContext';
 import { RichText } from '../components/RichText';
 import { CodeRunnerCard } from '../components/CodeRunnerCard';
 import { SyllabusDiagram } from '../components/SyllabusDiagram';
+import { isGeminiConfigured } from '../utils/geminiTutor';
 import type { ExplanationDepth } from '../types';
 
 const DEPTH_OPTIONS: Array<{ id: ExplanationDepth; label: string; desc: string }> = [
@@ -135,9 +136,14 @@ export const TutorPage: React.FC = () => {
     <div className="space-y-4">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">Grounded AI Tutor Workspace</h1>
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900">Buddy — Grounded AI Tutor</h1>
           <p className="mt-0.5 text-sm text-slate-600">
-            Split-view RAG simulation: answers cite exact JIS University R23 BCA modules and PDF pages.
+            Syllabus-grounded explanations with inline R23 BCA citations and simple visual diagrams.
+            {!isGeminiConfigured() && (
+              <span className="ml-2 rounded border border-brick-line bg-brick-soft px-1.5 py-0.5 text-[11px] font-medium text-brick">
+                API key missing in .env.local
+              </span>
+            )}
           </p>
         </div>
         <button
@@ -357,8 +363,15 @@ export const TutorPage: React.FC = () => {
                     <p className="text-sm leading-relaxed">{msg.content}</p>
                   ) : (
                     <div>
-                      <RichText text={msg.content} onCitationClick={jumpToCitation} />
-                      {msg.isStreaming && <span className="streaming-cursor" />}
+                      {msg.isStreaming && !msg.content ? (
+                        <div className="flex items-center gap-2 py-1 text-xs text-ink-muted">
+                          <span className="h-2 w-2 animate-pulse rounded-full bg-pine" />
+                          <span>Buddy is thinking…</span>
+                        </div>
+                      ) : (
+                        <RichText text={msg.content} onCitationClick={jumpToCitation} />
+                      )}
+                      {msg.isStreaming && msg.content && <span className="streaming-cursor" />}
                       {!msg.isStreaming && msg.diagramKind && <SyllabusDiagram kind={msg.diagramKind} />}
                       {!msg.isStreaming && msg.codeSnippet && <CodeRunnerCard snippet={msg.codeSnippet} />}
                     </div>
@@ -487,7 +500,7 @@ export const TutorPage: React.FC = () => {
                 type="text"
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
-                placeholder="Ask a BCA syllabus question (e.g., BCNF, AVL rotations, thrashing)..."
+                placeholder="Ask Buddy a BCA syllabus question (e.g., BCNF, AVL rotations, thrashing)..."
                 className="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-100"
               />
               <button

@@ -37,6 +37,7 @@ import type {
   UserRole,
 } from '../types';
 import { generateMockTutorReply } from '../utils/adaptive';
+import { callBuddyGeminiTutor } from '../utils/geminiTutor';
 import {
   buildDefaultExamSchedule,
   generateWeeklyStudyPlan,
@@ -54,7 +55,7 @@ function createInitialMessages(profileId: StudentProfileId): ChatMessage[] {
       role: 'assistant',
       depth: profileId === 'beginner' ? 'analogy' : profileId === 'exam-ready' ? 'technical' : 'summary',
       timestamp: 'Now',
-      content: `Hi **${profile.studentName.split(' ')[0]}** — I’m your grounded AdaptiLearn tutor for the **JIS University R23 BCA Curriculum**.\n\nEvery answer cites exact modules and PDF pages (e.g., **[YCA4001 p. 56]**, **[YCA2001 p. 26]**). Try asking about **AVL rotations**, **ER models**, **CIDR subnetting**, **C pointers**, or **Java dynamic dispatch** to launch interactive diagrams and the sandboxed code runner.`,
+      content: `Hi **${profile.studentName.split(' ')[0]}** — I’m **Buddy**, your personal adaptive study assistant on AdaptiLearn for the **JIS University R23 BCA Curriculum**.\n\nAsk me any syllabus topic and I’ll respond with:\n- **Part 1 — Detailed Explanation** grounded in your BCA courses (e.g., **[YCA4001 p. 56]**, **[YCA2001 p. 26]**)\n- **Part 2 — Simple Diagram** rendered as a clean monospace visual right inside the chat.`,
       citations: [
         { chunkId: 'cit-dbms-norm', label: 'YCA4001 · Module 5 (p. 56)', page: 56, subjectCode: 'YCA4001' },
         { chunkId: 'cit-ds-trees', label: 'YCA2001 · Module 3 (p. 26)', page: 26, subjectCode: 'YCA2001' },
@@ -526,17 +527,20 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         timestamp: nowLabel,
       };
 
-      const reply = generateMockTutorReply(trimmed, depth, activeSubject, citations);
+      // Extract matching syllabus citation refs and optional rich code/SVG extras
+      const metaReply = generateMockTutorReply(trimmed, depth, activeSubject, citations);
       const extras = resolveTutorRichExtras(trimmed);
       const assistantId = `a-${Date.now() + 1}`;
+      const historySnapshot = state.chatMessages;
+
       const assistantPlaceholder: ChatMessage = {
         id: assistantId,
         role: 'assistant',
         content: '',
         depth,
         timestamp: nowLabel,
-        citations: reply.refs,
-        suggestedFollowUps: reply.followUps,
+        citations: metaReply.refs,
+        suggestedFollowUps: metaReply.followUps,
         codeSnippet: extras.codeSnippet,
         diagramKind: extras.diagramKind,
         isStreaming: true,
@@ -547,27 +551,49 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         chatMessages: [...prev.chatMessages, userMsg, assistantPlaceholder],
       }));
 
-      const tokens = reply.content.split(' ');
-      let index = 0;
-      streamTimerRef.current = window.setInterval(() => {
-        index += 3;
-        const partial = tokens.slice(0, index).join(' ');
-        const done = index >= tokens.length;
+      // Call Buddy live endpoint with full conversation history & BCA syllabus grounding
+      void callBuddyGeminiTutor({
+        prompt: trimmed,
+        history: historySnapshot,
+        depth,
+        subjects: state.subjects,
+        activeSubject,
+      }).then((result) => {
+        const finalText = result.ok
+          ? result.text
+          : result.errorMessage ?? 'Buddy encountered an unexpected issue. Please try again.';
 
-        setState((prev) => ({
-          ...prev,
-          chatMessages: prev.chatMessages.map((m) =>
-            m.id === assistantId ? { ...m, content: done ? reply.content : partial, isStreaming: !done } : m
-          ),
-        }));
+        // Preserve smooth typing/reveal feel without corrupting ASCII/Unicode code blocks
+        const lines = finalText.split('\n');
+        let lineIdx = 0;
+        streamTimerRef.current = window.setInterval(() => {
+          lineIdx += 2;
+          const partial = lines.slice(0, lineIdx).join('\n');
+          const done = lineIdx >= lines.length;
 
-        if (done && streamTimerRef.current) {
-          window.clearInterval(streamTimerRef.current);
-          streamTimerRef.current = null;
-        }
-      }, 32);
+          setState((prev) => ({
+            ...prev,
+            chatMessages: prev.chatMessages.map((m) =>
+              m.id === assistantId
+                ? {
+                    ...m,
+                    content: done ? finalText : partial,
+                    isStreaming: !done,
+                    citations: result.ok ? m.citations : undefined,
+                    suggestedFollowUps: result.ok ? m.suggestedFollowUps : undefined,
+                  }
+                : m
+            ),
+          }));
+
+          if (done && streamTimerRef.current) {
+            window.clearInterval(streamTimerRef.current);
+            streamTimerRef.current = null;
+          }
+        }, 45);
+      });
     },
-    [state.subjects, citations]
+    [state.subjects, state.chatMessages, citations]
   );
 
   const clearTutorChat = useCallback(() => {
