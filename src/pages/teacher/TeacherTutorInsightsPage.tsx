@@ -107,11 +107,11 @@ export const TeacherTutorInsightsPage: React.FC = () => {
           <div className="mt-4 h-64 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={stats.bars} margin={{ top: 10, right: 12, left: -16, bottom: 10 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
-                <XAxis dataKey="label" tick={{ fontSize: 11, fill: '#475569' }} />
-                <YAxis tick={{ fontSize: 11, fill: '#64748b' }} />
-                <Tooltip contentStyle={{ borderRadius: '10px', fontSize: '12px' }} />
-                <Bar dataKey="count" fill="#4f46e5" radius={[6, 6, 0, 0]} maxBarSize={48} />
+                <CartesianGrid strokeDasharray="3 3" stroke="#dedcd3" vertical={false} />
+                <XAxis dataKey="label" tick={{ fontSize: 11, fill: '#4e4d47' }} />
+                <YAxis tick={{ fontSize: 11, fill: '#6d6b62' }} />
+                <Tooltip contentStyle={{ borderRadius: '8px', border: '1px solid #dedcd3', fontSize: '12px' }} />
+                <Bar dataKey="count" fill="#1e4d3b" radius={[4, 4, 0, 0]} maxBarSize={44} />
               </BarChart>
             </ResponsiveContainer>
           </div>

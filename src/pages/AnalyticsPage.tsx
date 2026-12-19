@@ -128,27 +128,27 @@ export const AnalyticsPage: React.FC = () => {
         <div className="mt-5 h-72 w-full">
           <ResponsiveContainer width="100%" height="100%">
             <LineChart data={trajectory} margin={{ top: 10, right: 16, left: -12, bottom: 5 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
-              <XAxis dataKey="session" tick={{ fontSize: 11, fill: '#475569' }} />
-              <YAxis domain={[0, 1]} tick={{ fontSize: 11, fill: '#64748b' }} ticks={[0, 0.25, 0.5, 0.75, 1]} />
+              <CartesianGrid strokeDasharray="3 3" stroke="#dedcd3" vertical={false} />
+              <XAxis dataKey="session" tick={{ fontSize: 11, fill: '#4e4d47' }} />
+              <YAxis domain={[0, 1]} tick={{ fontSize: 11, fill: '#6d6b62' }} ticks={[0, 0.25, 0.5, 0.75, 1]} />
               <Tooltip
                 contentStyle={{
-                  borderRadius: '12px',
-                  border: '1px solid #e2e8f0',
+                  borderRadius: '8px',
+                  border: '1px solid #dedcd3',
                   fontSize: '12px',
-                  boxShadow: '0 4px 12px rgba(15, 23, 42, 0.08)',
+                  boxShadow: '0 4px 12px rgba(22, 22, 20, 0.08)',
                 }}
                 formatter={(val: number, name: string) => [val.toFixed(2), name]}
               />
               <Legend wrapperStyle={{ fontSize: '12px', paddingTop: '8px' }} />
               <ReferenceLine
                 y={0.75}
-                stroke="#059669"
+                stroke="#1e5f43"
                 strokeDasharray="6 4"
                 label={{
                   value: 'Mastery Threshold (0.75)',
                   position: 'insideTopRight',
-                  fill: '#059669',
+                  fill: '#1e5f43',
                   fontSize: 11,
                 }}
               />
@@ -156,7 +156,7 @@ export const AnalyticsPage: React.FC = () => {
                 type="monotone"
                 dataKey="bkt"
                 name="BKT (Bayesian KT)"
-                stroke="#0284c7"
+                stroke="#274156"
                 strokeWidth={2.5}
                 dot={{ r: 3.5 }}
                 activeDot={{ r: 5 }}
@@ -165,7 +165,7 @@ export const AnalyticsPage: React.FC = () => {
                 type="monotone"
                 dataKey="dkt"
                 name="DKT (Deep KT)"
-                stroke="#4f46e5"
+                stroke="#1e4d3b"
                 strokeWidth={2.5}
                 dot={{ r: 3.5 }}
                 activeDot={{ r: 5 }}

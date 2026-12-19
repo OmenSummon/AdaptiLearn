@@ -56,28 +56,28 @@ export const TeacherHeatmapPage: React.FC = () => {
         <div className="mt-4 h-64 w-full">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={topicAverages} margin={{ top: 10, right: 12, left: -16, bottom: 28 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
+              <CartesianGrid strokeDasharray="3 3" stroke="#dedcd3" vertical={false} />
               <XAxis
                 dataKey="label"
-                tick={{ fontSize: 10, fill: '#475569' }}
+                tick={{ fontSize: 10, fill: '#4e4d47' }}
                 angle={-20}
                 textAnchor="end"
                 height={56}
                 interval={0}
               />
-              <YAxis domain={[0, 100]} unit="%" tick={{ fontSize: 11, fill: '#64748b' }} />
+              <YAxis domain={[0, 100]} unit="%" tick={{ fontSize: 11, fill: '#6d6b62' }} />
               <Tooltip
                 formatter={(v: number, _name, item) => [
                   `${v}% (${(item?.payload as { below50?: number })?.below50 ?? 0} students <50%)`,
                   'Class Avg',
                 ]}
-                contentStyle={{ borderRadius: '10px', fontSize: '12px' }}
+                contentStyle={{ borderRadius: '8px', border: '1px solid #dedcd3', fontSize: '12px' }}
               />
-              <Bar dataKey="avg" radius={[6, 6, 0, 0]} maxBarSize={42}>
+              <Bar dataKey="avg" radius={[4, 4, 0, 0]} maxBarSize={42}>
                 {topicAverages.map((entry, idx) => (
                   <Cell
                     key={idx}
-                    fill={entry.avg < 48 ? '#e11d48' : entry.avg < 65 ? '#d97706' : '#059669'}
+                    fill={entry.avg < 48 ? '#9c2f2f' : entry.avg < 65 ? '#a56d1c' : '#1e5f43'}
                   />
                 ))}
               </Bar>

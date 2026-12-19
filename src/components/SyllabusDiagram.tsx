@@ -86,7 +86,7 @@ const AvlDiagram: React.FC = () => {
 
       <svg viewBox="0 0 300 165" className="mx-auto mt-2 h-40 w-full max-w-sm" role="img" aria-label={data.title}>
         {data.edges.map(([x1, y1, x2, y2], idx) => (
-          <line key={idx} x1={x1} y1={y1} x2={x2} y2={y2} stroke="#94a3b8" strokeWidth="2" />
+          <line key={idx} x1={x1} y1={y1} x2={x2} y2={y2} stroke="#8b887d" strokeWidth="2" />
         ))}
         {data.nodes.map((n) => (
           <g key={n.id}>
@@ -94,14 +94,14 @@ const AvlDiagram: React.FC = () => {
               cx={n.x}
               cy={n.y}
               r="20"
-              fill={n.warn ? '#ffe4e6' : '#eef2ff'}
-              stroke={n.warn ? '#e11d48' : '#4f46e5'}
+              fill={n.warn ? '#f9eaea' : '#e7f0eb'}
+              stroke={n.warn ? '#9c2f2f' : '#1e4d3b'}
               strokeWidth="2"
             />
-            <text x={n.x} y={n.y + 4} textAnchor="middle" fontSize="12" fontWeight="700" fill="#0f172a">
+            <text x={n.x} y={n.y + 4} textAnchor="middle" fontSize="12" fontWeight="700" fill="#161614">
               {n.id}
             </text>
-            <rect x={n.x + 14} y={n.y - 22} width="26" height="14" rx="4" fill={n.warn ? '#e11d48' : '#0f172a'} />
+            <rect x={n.x + 14} y={n.y - 22} width="26" height="14" rx="4" fill={n.warn ? '#9c2f2f' : '#161614'} />
             <text x={n.x + 27} y={n.y - 12} textAnchor="middle" fontSize="9" fontWeight="600" fill="#ffffff">
               {n.bf}
             </text>
@@ -124,41 +124,41 @@ const ErModelDiagram: React.FC = () => (
     </div>
     <svg viewBox="0 0 540 165" className="w-full h-40" role="img" aria-label="ER model showing Student, Enrolls M:N Course, and Weak Entity Section">
       {/* Connectors */}
-      <line x1="115" y1="82" x2="180" y2="82" stroke="#475569" strokeWidth="2" />
-      <line x1="255" y1="82" x2="315" y2="82" stroke="#475569" strokeWidth="2" />
-      <line x1="415" y1="82" x2="460" y2="82" stroke="#475569" strokeWidth="2" />
-      <text x="148" y="74" textAnchor="middle" fontSize="11" fontWeight="700" fill="#4f46e5">M</text>
-      <text x="285" y="74" textAnchor="middle" fontSize="11" fontWeight="700" fill="#4f46e5">N</text>
-      <text x="438" y="74" textAnchor="middle" fontSize="10" fontWeight="700" fill="#0f766e">1:N</text>
+      <line x1="115" y1="82" x2="180" y2="82" stroke="#4e4d47" strokeWidth="2" />
+      <line x1="255" y1="82" x2="315" y2="82" stroke="#4e4d47" strokeWidth="2" />
+      <line x1="415" y1="82" x2="460" y2="82" stroke="#4e4d47" strokeWidth="2" />
+      <text x="148" y="74" textAnchor="middle" fontSize="11" fontWeight="700" fill="#1e4d3b">M</text>
+      <text x="285" y="74" textAnchor="middle" fontSize="11" fontWeight="700" fill="#1e4d3b">N</text>
+      <text x="438" y="74" textAnchor="middle" fontSize="10" fontWeight="700" fill="#274156">1:N</text>
 
       {/* Strong Entity: STUDENT */}
-      <rect x="15" y="54" width="100" height="56" rx="4" fill="#eef2ff" stroke="#4f46e5" strokeWidth="2" />
-      <text x="65" y="79" textAnchor="middle" fontSize="11" fontWeight="700" fill="#1e1b4b">STUDENT</text>
-      <text x="65" y="95" textAnchor="middle" fontSize="9" fill="#475569" textDecoration="underline">roll_no (PK)</text>
+      <rect x="15" y="54" width="100" height="56" rx="4" fill="#e7f0eb" stroke="#1e4d3b" strokeWidth="2" />
+      <text x="65" y="79" textAnchor="middle" fontSize="11" fontWeight="700" fill="#143327">STUDENT</text>
+      <text x="65" y="95" textAnchor="middle" fontSize="9" fill="#4e4d47" textDecoration="underline">roll_no (PK)</text>
 
       {/* Relationship Diamond: ENROLLS */}
-      <polygon points="217,44 260,82 217,120 174,82" fill="#fef3c7" stroke="#d97706" strokeWidth="2" />
-      <text x="217" y="86" textAnchor="middle" fontSize="10" fontWeight="700" fill="#78350f">ENROLLS</text>
+      <polygon points="217,44 260,82 217,120 174,82" fill="#f8efe0" stroke="#8a5311" strokeWidth="2" />
+      <text x="217" y="86" textAnchor="middle" fontSize="10" fontWeight="700" fill="#5c360c">ENROLLS</text>
 
       {/* Strong Entity: COURSE */}
-      <rect x="315" y="54" width="100" height="56" rx="4" fill="#eef2ff" stroke="#4f46e5" strokeWidth="2" />
-      <text x="365" y="79" textAnchor="middle" fontSize="11" fontWeight="700" fill="#1e1b4b">COURSE</text>
-      <text x="365" y="95" textAnchor="middle" fontSize="9" fill="#475569" textDecoration="underline">course_id (PK)</text>
+      <rect x="315" y="54" width="100" height="56" rx="4" fill="#e7f0eb" stroke="#1e4d3b" strokeWidth="2" />
+      <text x="365" y="79" textAnchor="middle" fontSize="11" fontWeight="700" fill="#143327">COURSE</text>
+      <text x="365" y="95" textAnchor="middle" fontSize="9" fill="#4e4d47" textDecoration="underline">course_id (PK)</text>
 
       {/* Weak Entity: LAB_SLOT */}
-      <rect x="450" y="54" width="76" height="56" rx="4" fill="#ecfeff" stroke="#0891b2" strokeWidth="2" />
-      <rect x="454" y="58" width="68" height="48" rx="2" fill="none" stroke="#0891b2" strokeWidth="1.5" />
-      <text x="488" y="79" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="#164e63">LAB_SLOT</text>
-      <text x="488" y="95" textAnchor="middle" fontSize="8" fill="#475569">slot_no (partial)</text>
+      <rect x="450" y="54" width="76" height="56" rx="4" fill="#eaf0f4" stroke="#274156" strokeWidth="2" />
+      <rect x="454" y="58" width="68" height="48" rx="2" fill="none" stroke="#274156" strokeWidth="1.5" />
+      <text x="488" y="79" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="#1b3246">LAB_SLOT</text>
+      <text x="488" y="95" textAnchor="middle" fontSize="8" fill="#4e4d47">slot_no (partial)</text>
 
       {/* Attribute ovals */}
-      <ellipse cx="65" cy="18" rx="34" ry="12" fill="#f8fafc" stroke="#94a3b8" strokeWidth="1.2" />
-      <text x="65" y="21" textAnchor="middle" fontSize="8.5" fill="#334155">name</text>
-      <line x1="65" y1="30" x2="65" y2="54" stroke="#94a3b8" strokeWidth="1.2" />
+      <ellipse cx="65" cy="18" rx="34" ry="12" fill="#f5f4ef" stroke="#8b887d" strokeWidth="1.2" />
+      <text x="65" y="21" textAnchor="middle" fontSize="8.5" fill="#363530">name</text>
+      <line x1="65" y1="30" x2="65" y2="54" stroke="#8b887d" strokeWidth="1.2" />
 
-      <ellipse cx="217" cy="146" rx="36" ry="12" fill="#f8fafc" stroke="#94a3b8" strokeWidth="1.2" />
-      <text x="217" y="149" textAnchor="middle" fontSize="8.5" fill="#334155">grade</text>
-      <line x1="217" y1="120" x2="217" y2="134" stroke="#94a3b8" strokeWidth="1.2" />
+      <ellipse cx="217" cy="146" rx="36" ry="12" fill="#f5f4ef" stroke="#8b887d" strokeWidth="1.2" />
+      <text x="217" y="149" textAnchor="middle" fontSize="8.5" fill="#363530">grade</text>
+      <line x1="217" y1="120" x2="217" y2="134" stroke="#8b887d" strokeWidth="1.2" />
     </svg>
     <p className="text-[11px] text-slate-600">
       Double-bordered <strong className="text-cyan-800">LAB_SLOT</strong> represents a <strong>weak entity</strong> requiring owner <code className="font-mono">course_id</code> + partial key <code className="font-mono">slot_no</code>. M:N <strong className="text-amber-800">ENROLLS</strong> maps to a junction table with composite PK <code className="font-mono">(roll_no, course_id)</code>.

@@ -128,13 +128,13 @@ export const EvaluationPage: React.FC = () => {
           <div className="mt-4 h-64 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={summary.cohortBars} margin={{ top: 10, right: 16, left: -14, bottom: 5 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
-                <XAxis dataKey="group" tick={{ fontSize: 11, fill: '#475569' }} />
-                <YAxis domain={[0, 100]} unit="%" tick={{ fontSize: 11, fill: '#64748b' }} />
-                <Tooltip contentStyle={{ borderRadius: '10px', fontSize: '12px' }} />
+                <CartesianGrid strokeDasharray="3 3" stroke="#dedcd3" vertical={false} />
+                <XAxis dataKey="group" tick={{ fontSize: 11, fill: '#4e4d47' }} />
+                <YAxis domain={[0, 100]} unit="%" tick={{ fontSize: 11, fill: '#6d6b62' }} />
+                <Tooltip contentStyle={{ borderRadius: '8px', border: '1px solid #dedcd3', fontSize: '12px' }} />
                 <Legend wrapperStyle={{ fontSize: '12px' }} />
-                <Bar dataKey="Pre" fill="#94a3b8" radius={[6, 6, 0, 0]} maxBarSize={48} />
-                <Bar dataKey="Post" fill="#4f46e5" radius={[6, 6, 0, 0]} maxBarSize={48} />
+                <Bar dataKey="Pre" fill="#a8a599" radius={[4, 4, 0, 0]} maxBarSize={44} />
+                <Bar dataKey="Post" fill="#1e4d3b" radius={[4, 4, 0, 0]} maxBarSize={44} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -146,13 +146,13 @@ export const EvaluationPage: React.FC = () => {
           <div className="mt-4 h-64 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={RETRIEVAL_CURVE_MOCK} margin={{ top: 10, right: 16, left: -14, bottom: 5 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
-                <XAxis dataKey="k" tick={{ fontSize: 11, fill: '#475569' }} />
-                <YAxis domain={[0, 100]} unit="%" tick={{ fontSize: 11, fill: '#64748b' }} />
-                <Tooltip contentStyle={{ borderRadius: '10px', fontSize: '12px' }} />
+                <CartesianGrid strokeDasharray="3 3" stroke="#dedcd3" vertical={false} />
+                <XAxis dataKey="k" tick={{ fontSize: 11, fill: '#4e4d47' }} />
+                <YAxis domain={[0, 100]} unit="%" tick={{ fontSize: 11, fill: '#6d6b62' }} />
+                <Tooltip contentStyle={{ borderRadius: '8px', border: '1px solid #dedcd3', fontSize: '12px' }} />
                 <Legend wrapperStyle={{ fontSize: '12px' }} />
-                <Line type="monotone" dataKey="adaptive" name="AdaptiLearn Hybrid RAG" stroke="#4f46e5" strokeWidth={2.5} dot={{ r: 4 }} />
-                <Line type="monotone" dataKey="baseline" name="BM25 Baseline" stroke="#94a3b8" strokeWidth={2} strokeDasharray="4 4" dot={{ r: 3 }} />
+                <Line type="monotone" dataKey="adaptive" name="AdaptiLearn Hybrid RAG" stroke="#1e4d3b" strokeWidth={2.5} dot={{ r: 4 }} />
+                <Line type="monotone" dataKey="baseline" name="BM25 Baseline" stroke="#8b887d" strokeWidth={2} strokeDasharray="4 4" dot={{ r: 3 }} />
               </LineChart>
             </ResponsiveContainer>
           </div>
